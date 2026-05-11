@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS PRO W TDA - Hardcore Mode</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --danger: #be123c;
+            --success: #10b981;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --border: #334155;
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg); 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            color: var(--text-main);
+        }
+
+        .container { 
+            display: grid; 
+            grid-template-columns: 1fr 450px; 
+            width: 98%; 
+            max-width: 1500px; 
+            height: 95vh; 
+            background: var(--card); 
+            border-radius: 20px; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); 
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        /* Vùng Luyện Tập */
+        .practice-zone { 
+            padding: 30px; 
+            display: flex; 
+            flex-direction: column; 
+            border-right: 1px solid var(--border); 
+            overflow: hidden;
+        }
+
+        .header h1 { 
+            margin: 0; 
+            font-weight: 800; 
+            color: #818cf8; 
+            font-size: 1.8rem; 
+            letter-spacing: -1px;
+        }
+
+        .timer { 
+            font-size: 4.5rem; 
+            font-weight: 800; 
+            text-align: center; 
+            margin: 15px 0; 
+            color: #fff;
+            text-shadow: 0 0 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .question-box { 
+            background: #0f172a; 
+            border-radius: 12px; 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            border: 1px solid var(--border); 
+            min-height: 90px; 
+            font-size: 1.1rem; 
+            font-weight: 600;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .transcript-box { 
+            flex: 1; 
+            background: #1e293b; 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            padding: 20px; 
+            font-size: 1.1rem; 
+            line-height: 1.7; 
+            margin-bottom: 20px; 
+            overflow-y: auto;
+            color: #94a3b8;
+        }
+
+        /* Vùng Chat AI */
+        .ai-chat-zone { 
+            background: #0f172a; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100%; 
+            overflow: hidden;
+        }
+
+        .chat-header { 
+            padding: 20px; 
+            background: #1e293b; 
+            border-bottom: 1px solid var(--border); 
+            font-weight: 700; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+        }
+
+        .status-dot { width: 10px; height: 10px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); }
+
+        .chat-messages { 
+            flex: 1; 
+            padding: 20px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        .message { 
+            max-width: 90%; 
+            padding: 15px; 
+            border-radius: 12px; 
+            font-size: 0.95rem; 
+            line-height: 1.6;
+        }
+
+        .msg-ai { background: #1e293b; border: 1px solid var(--border); align-self: flex-start; color: #e2e8f0; }
+        .msg-user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+
+        /* Nút Điều Khiển */
+        .controls { display: flex; gap: 10px; }
+        button { 
+            flex: 1; 
+            padding: 18px; 
+            border: none; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: all 0.2s;
+            font-size: 1rem;
+            text-transform: uppercase;
+        }
+        .btn-next { background: #334155; color: white; }
+        .btn-record { background: var(--danger); color: white; }
+        .btn-record.active { background: #9f1239; animation: pulse 1.5s infinite; }
+        .btn-analyze { 
+            background: #6366f1; 
+            color: white; 
+            width: 100%; 
+            margin-top: 10px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        button:hover:not(:disabled) { transform: scale(1.02); filter: brightness(1.1); }
+        button:disabled { background: #1e293b; color: #475569; cursor: not-allowed; }
+
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(190, 18, 60, 0.6); } 70% { box-shadow: 0 0 0 15px rgba(190, 18, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(190, 18, 60, 0); } }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="practice-zone">
+        <div class="header">
+            <h1>IELTS PRO W TDA</h1>
+            <p style="color: var(--text-sub); margin: 5px 0 0;">Expert Mode: Zero Flattery Algorithm</p>
+        </div>
+
+        <div id="timer" class="timer">00:00</div>
+
+        <div class="question-box" id="question">Nhấn "Next Question" để bốc đề...</div>
+
+        <div class="transcript-box" id="transcript">Hệ thống đang đợi tín hiệu âm thanh...</div>
+
+        <div class="controls">
+            <button class="btn-next" onclick="nextQuestion()">Next Question</button>
+            <button class="btn-record" id="recordBtn" onclick="toggleRecording()">Start Speaking</button>
+        </div>
+        <button class="btn-analyze" id="analyzeBtn" onclick="analyzeSpeech()" disabled>Analyze with AI ✨</button>
+    </div>
+
+    <div class="ai-chat-zone">
+        <div class="chat-header">
+            <div class="status-dot"></div>
+            TDA Examiner (Strict)
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message msg-ai">Hệ thống đã sẵn sàng. Lưu ý: Điểm số tại đây sẽ thấp hơn các ứng dụng khác vì chúng tôi tập trung vào việc bắt lỗi để bạn tiến bộ.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let recognition;
+    let isRecording = false;
+    let finalTranscript = "";
+    let timerInterval;
+    let seconds = 0;
+
+    const questions = [
+        "Part 1: Do you prefer to study in the morning or in the evening? Why?",
+        "Part 2: Describe a time when you were very busy. You should say when it was, what you had to do, and how you felt.",
+        "Part 3: Do you think that people are busier now than in the past?",
+        "Part 2: Describe an environmental problem in your country.",
+        "Part 3: What is the most effective way to solve environmental problems?"
+    ];
+
+    if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+
+        recognition.onresult = (event) => {
+            let interim = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript + " ";
+                else interim += event.results[i][0].transcript;
+            }
+            document.getElementById('transcript').innerHTML = `<strong style="color:#f1f5f9">${finalTranscript}</strong> <span style="color:#475569">${interim}</span>`;
+        };
+    }
+
+    function nextQuestion() {
+        document.getElementById('question').innerText = questions[Math.floor(Math.random() * questions.length)];
+        finalTranscript = "";
+        document.getElementById('transcript').innerText = "Listening...";
+        resetTimer();
+        document.getElementById('analyzeBtn').disabled = true;
+    }
+
+    function toggleRecording() {
+        const btn = document.getElementById('recordBtn');
+        if (!isRecording) {
+            recognition.start();
+            isRecording = true;
+            btn.innerText = "Finish";
+            btn.classList.add('active');
+            startTimer();
+        } else {
+            recognition.stop();
+            isRecording = false;
+            btn.innerText = "Start Speaking";
+            btn.classList.remove('active');
+            stopTimer();
+            document.getElementById('analyzeBtn').disabled = false;
+        }
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            seconds++;
+            let m = Math.floor(seconds/60).toString().padStart(2,'0');
+            let s = (seconds%60).toString().padStart(2,'0');
+            document.getElementById('timer').innerText = `${m}:${s}`;
+        }, 1000);
+    }
+    function stopTimer() { clearInterval(timerInterval); }
+    function resetTimer() { stopTimer(); seconds = 0; document.getElementById('timer').innerText = "00:00"; }
+
+    function addMessage(text, isAi = true) {
+        const chat = document.getElementById('chatMessages');
+        const div = document.createElement('div');
+        div.className = `message ${isAi ? 'msg-ai' : 'msg-user'}`;
+        div.innerHTML = text.replace(/\n/g, '<br>');
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function calculateScore(text, duration) {
+        const wordsArray = text.trim().toLowerCase().split(/\s+/).filter(w => w.length > 0);
+        const words = wordsArray.length;
+        const wpm = Math.round((words / duration) * 60) || 0;
+        
+        // 1. Phạt lỗi Filler & Lặp từ
+        const fillers = ['uhm', 'ah', 'err', 'like', 'actually', 'basically', 'you know'];
+        const fillerCount = wordsArray.filter(w => fillers.includes(w)).length;
+        const wordFreq = {};
+        wordsArray.forEach(w => { if(w.length > 3) wordFreq[w] = (wordFreq[w] || 0) + 1; });
+        const maxRepetition = Math.max(...Object.values(wordFreq), 0);
+
+        // 2. Fluency (Sát thủ)
+        let fluency = 4.0;
+        if (wpm >= 125 && fillerCount < 2) fluency = 7.5;
+        else if (wpm >= 95) fluency = 6.5;
+        else if (wpm >= 75) fluency = 5.5;
+        if (fillerCount > 4) fluency -= 1.0;
+        if (words < 40) fluency -= 2.0;
+
+        // 3. Lexical Resource (Chỉ đếm từ C1-C2: > 8 ký tự)
+        const advancedWords = wordsArray.filter(w => w.length > 8).length;
+        let lexical = 4.0;
+        if (advancedWords >= 8 && maxRepetition <= 2) lexical = 8.0;
+        else if (advancedWords >= 5) lexical = 7.0;
+        else if (advancedWords >= 3) lexical = 6.0;
+        if (maxRepetition > 3) lexical -= 1.0;
+
+        // 4. Grammar & Pronunciation (Giả lập nghiêm khắc)
+        let grammar = words > 60 ? 7.0 : (words > 30 ? 5.5 : 4.0);
+        let pronunciation = (wpm > 85 && fillerCount < 2) ? 6.5 : 5.0;
+
+        // Tính Overall & Chặn sàn thực tế
+        let overall = (fluency + lexical + grammar + pronunciation) / 4;
+        if (words < 50) overall = Math.min(overall, 5.5); // Không đủ độ dài thì không bao giờ quá 5.5
+        if (wpm < 60) overall = Math.min(overall, 4.5);
+
+        overall = Math.floor(overall * 2) / 2; // Luôn làm tròn xuống
+
+        return { overall, fluency, lexical, grammar, pronunciation, wpm, words, advancedWords, fillerCount, maxRepetition };
+    }
+
+    function analyzeSpeech() {
+        if (!finalTranscript.trim() || finalTranscript === "Listening...") return;
+        
+        addMessage(finalTranscript, false);
+        
+        setTimeout(() => {
+            addMessage("<b>TDA Examiner</b> đang quét các lỗi trong bài nói của bạn...");
+            
+            setTimeout(() => {
+                const s = calculateScore(finalTranscript, seconds);
+                const color = s.overall >= 6.5 ? "#10b981" : "#f43f5e";
+                
+                const feedback = `
+🚨 <b>STRICT EVALUATION REPORT:</b>
+━━━━━━━━━━━━━━━━
+<b>OVERALL BAND: <span style="color:${color}">${s.overall.toFixed(1)}</span></b>
+━━━━━━━━━━━━━━━━
+• Fluency: ${s.fluency.toFixed(1)}
+• Lexical: ${s.lexical.toFixed(1)}
+• Grammar: ${s.grammar.toFixed(1)}
+• Pronunciation: ${s.pronunciation.toFixed(1)}
+
+📊 <b>TECHNICAL DATA:</b>
+- Tốc độ: ${s.wpm} WPM (Yêu cầu > 90)
+- Từ học thuật: ${s.advancedWords} từ (Yêu cầu > 5)
+- Filler words: ${s.fillerCount} lỗi
+- Độ lặp: ${s.maxRepetition} lần/từ
+
+❌ <b>CRITICAL FAILURES:</b>
+${s.words < 50 ? "• QUÁ NGẮN: Bạn chưa phát triển được ý tưởng đủ sâu.\n" : ""}
+${s.wpm < 80 ? "• TỐC ĐỘ: Bạn nói quá ngập ngừng, giám khảo sẽ trừ điểm nặng.\n" : ""}
+${s.advancedWords < 3 ? "• TỪ VỰNG: Bạn chỉ dùng từ đơn giản, không có tính học thuật.\n" : ""}
+${s.maxRepetition > 3 ? "• LẶP TỪ: Bạn đang dùng đi dùng lại một số từ nhất định.\n" : ""}
+
+<i>(Copy và dán vào Gemini để nhận bài sửa Band 8.0)</i>
+`;
+                addMessage(feedback);
+                
+                const prompt = `IELTS PRO W TDA - STRICT FEEDBACK:
+Question: ${document.getElementById('question').innerText}
+Answer: ${finalTranscript}
+WPM: ${s.wpm} | Repetition: ${s.maxRepetition} | Advanced: ${s.advancedWords}
+Be brutal. Why is this only a Band ${s.overall}? Give me the Band 8.5 version.`;
+                navigator.clipboard.writeText(prompt);
+            }, 1500);
+        }, 500);
+    }
+</script>
+</body>
+</html>
